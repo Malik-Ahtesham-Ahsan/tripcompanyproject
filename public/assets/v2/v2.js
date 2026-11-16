@@ -16,7 +16,8 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* ---------------- navigation dropdowns ---------------- */
-  $$(".v-dd").forEach(function (dd) {
+  // (V3 pages run their own refined dropdown controller in v3.js)
+  if (!document.documentElement.classList.contains("v3")) $$(".v-dd").forEach(function (dd) {
     var btn = $(".v-dd-btn", dd), t;
     var set = function (on) { dd.classList.toggle("open", on); btn.setAttribute("aria-expanded", on ? "true" : "false"); };
     btn.addEventListener("click", function () { var on = !dd.classList.contains("open"); $$(".v-dd.open").forEach(function (o) { if (o !== dd) { o.classList.remove("open"); $(".v-dd-btn", o).setAttribute("aria-expanded", "false"); } }); set(on); });

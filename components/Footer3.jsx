@@ -187,8 +187,8 @@ export default function Footer3() {
         </svg>
         <span data-i="3aba7bad7f">WhatsApp us</span>
       </a>
-      <Script src="/assets/v2/v2.js?v=49da9738" strategy="afterInteractive" />
-      <Script src="/assets/v3/v3.js?v=9ee57d3a" strategy="afterInteractive" />
+      <Script src="/assets/v2/v2.js?v=ebb10525" strategy="afterInteractive" />
+      <Script src="/assets/v3/v3.js?v=7bca2ed1" strategy="afterInteractive" />
     </>
   );
 }

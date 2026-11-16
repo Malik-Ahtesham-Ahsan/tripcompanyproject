@@ -10,7 +10,7 @@ export default function Header3i({ current }) {
       <link rel="stylesheet" precedence="default" href="/assets/v2/v2.css?v=09a7cf4d" />
       <link rel="stylesheet" precedence="default" href="/assets/v2/pages.css?v=7e746097" />
       <link rel="preload" href="/assets/v2/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
-      <link rel="stylesheet" precedence="default" href="/assets/v3/v3.css?v=59bae0c3" />
+      <link rel="stylesheet" precedence="default" href="/assets/v3/v3.css?v=2f5ef8f4" />
       <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add(\"v2\",\"v2-inner\",\"v3\")" }} />
       <a className="skip" data-i="0a4470d64e" href="#main">Skip to content</a>
       <header className="site-header v-head">
@@ -87,12 +87,23 @@ export default function Header3i({ current }) {
                   </a>
                 </div>
               </li>
-              <li className="v-dd">
+              <li className="v-dd v-dd-dest">
                 <button aria-expanded="false" className="v-nl v-dd-btn" data-i="15f47b523a" type="button">
                   Destinations
                   <span aria-hidden="true" className="v-caret"></span>
                 </button>
                 <div className="v-dd-panel">
+                  <figure aria-hidden="true" className="v-dd-prev">
+                    <img alt="" data-src={"https://images.unsplash.com/photo-1755817073913-deecc151b211?auto=format&fit=crop&q=72&w=440&h=560"} height="280" width="220" />
+                    <img alt="" data-src={"https://images.unsplash.com/photo-1650322652704-b42b3a5e3e09?auto=format&fit=crop&q=72&w=440&h=560"} height="280" width="220" />
+                    <img alt="" data-src={"https://images.unsplash.com/photo-1545157000-85f257f7b040?auto=format&fit=crop&q=72&w=440&h=560"} height="280" width="220" />
+                    <img alt="" data-src={"https://images.unsplash.com/photo-1664980294789-a4650a3bb0e1?auto=format&fit=crop&q=72&w=440&h=560"} height="280" width="220" />
+                    <img alt="" data-src={"https://images.unsplash.com/photo-1762829161330-fe3d7c0a77d5?auto=format&fit=crop&q=72&w=440&h=560"} height="280" width="220" />
+                    <img alt="" data-src={"https://images.unsplash.com/photo-1563789031959-4c02bcb41319?auto=format&fit=crop&q=72&w=440&h=560"} height="280" width="220" />
+                    <img alt="" data-src={"https://images.unsplash.com/photo-1785951470200-5f08a19ea863?auto=format&fit=crop&q=72&w=440&h=560"} height="280" width="220" />
+                    <img alt="" data-src={"https://images.unsplash.com/photo-1767697358965-658270af329a?auto=format&fit=crop&q=72&w=440&h=560"} height="280" width="220" />
+                    <figcaption className="notranslate"></figcaption>
+                  </figure>
                   <ul>
                     <li>
                       <a href="/france-visa-from-uk">
@@ -173,7 +184,7 @@ export default function Header3i({ current }) {
               <li>
                 <a className="v-nl" data-i="1380fd78eb" href="/holidays" aria-current={current === "/holidays" ? "page" : undefined}>Travel Packages</a>
               </li>
-              <li className="v-dd">
+              <li className="v-dd v-dd-tools">
                 <button aria-expanded="false" className="v-nl v-dd-btn" data-i="d49a75e229" type="button">
                   Visa Tools
                   <span aria-hidden="true" className="v-caret"></span>

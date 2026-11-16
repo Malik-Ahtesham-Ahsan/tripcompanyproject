@@ -8,6 +8,56 @@
   var CLEAN = !/\.html$/.test(location.pathname) && location.pathname !== "/index.html";
   var asset = function () { return (window.TV && window.TV.ASSET) || (CLEAN ? "/assets/" : "assets/"); };
 
+  /* ---------- navigation dropdowns: hover intent, click/tap, keyboard ---------- */
+  var desk = window.matchMedia("(min-width: 981px)"), finePtr = window.matchMedia("(hover: hover) and (pointer: fine)");
+  var dds = $$(".v-dd"), openDD = null, tOpen = 0, tClose = 0;
+  var links = function (dd) { return $$(".v-dd-panel a", dd); };
+  var preview = function (dd, i) {
+    var fig = $(".v-dd-prev", dd); if (!fig) return;
+    var ims = $$("img", fig), ls = $$(".v-dd-panel ul a", dd), k = Math.max(0, Math.min(ims.length - 1, i));
+    ims.forEach(function (im, j) { im.classList.toggle("on", j === k); });
+    ls.forEach(function (a, j) { a.classList.toggle("hl", j === k); });
+    var t = ls[k] && $("strong", ls[k]); $("figcaption", fig).textContent = t ? t.textContent : "";
+  };
+  var set = function (dd, on) {
+    if (!dd) return;
+    dd.classList.toggle("open", on);
+    $(".v-dd-btn", dd).setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) {
+      if (openDD && openDD !== dd) set(openDD, false);
+      openDD = dd;
+      $$(".v-dd-prev img[data-src]", dd).forEach(function (im) { im.src = im.getAttribute("data-src"); im.removeAttribute("data-src"); }); // photos load on first open only
+      if ($(".v-dd-prev", dd) && !$(".v-dd-prev img.on", dd)) preview(dd, 0);
+    } else if (openDD === dd) openDD = null;
+  };
+  dds.forEach(function (dd) {
+    var btn = $(".v-dd-btn", dd);
+    btn.addEventListener("click", function (e) { e.preventDefault(); clearTimeout(tOpen); clearTimeout(tClose); set(dd, !dd.classList.contains("open")); });
+    dd.addEventListener("mouseenter", function () {
+      if (!finePtr.matches || !desk.matches) return;
+      clearTimeout(tClose); clearTimeout(tOpen);
+      tOpen = setTimeout(function () { set(dd, true); }, openDD && openDD !== dd ? 0 : 90); // small intent delay; instant when switching menus
+    });
+    dd.addEventListener("mouseleave", function () {
+      if (!finePtr.matches || !desk.matches) return;
+      clearTimeout(tOpen);
+      tClose = setTimeout(function () { set(dd, false); }, 280);
+    });
+    dd.addEventListener("keydown", function (e) {
+      var ls = links(dd), i = ls.indexOf(document.activeElement);
+      if (e.key === "Escape") { set(dd, false); btn.focus(); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); set(dd, true); (ls[i + 1] || ls[0]).focus(); }
+      else if (e.key === "ArrowUp" && i > -1) { e.preventDefault(); (i > 0 ? ls[i - 1] : btn).focus(); }
+    });
+    dd.addEventListener("focusout", function () { setTimeout(function () { if (desk.matches && !dd.contains(document.activeElement)) set(dd, false); }, 0); });
+    $$(".v-dd-panel ul a", dd).forEach(function (a, j) {
+      a.addEventListener("mouseenter", function () { preview(dd, j); });
+      a.addEventListener("focus", function () { preview(dd, j); });
+    });
+  });
+  document.addEventListener("click", function (e) { if (openDD && !e.target.closest(".v-dd")) set(openDD, false); });
+  desk.addEventListener && desk.addEventListener("change", function () { if (openDD) set(openDD, false); });
+
   /* ---------- destination index: hovering a name brings its photograph forward ---------- */
   var list = $(".v3-dlist");
   if (list) {
