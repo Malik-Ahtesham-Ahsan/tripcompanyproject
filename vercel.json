@@ -2,7 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/:slug.html", "destination": "/:slug", "permanent": true }
+    { "source": "/:slug([a-z0-9-]+).html", "destination": "/:slug", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/:slug([a-z0-9-]+)", "destination": "/:slug.html" }
   ],
   "headers": [
     {

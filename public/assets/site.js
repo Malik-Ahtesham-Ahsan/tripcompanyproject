@@ -2,7 +2,7 @@
   var WA = "447862609755";
   // Live site uses clean addresses (/france-visa-from-uk); the preview uses page.html files.
   var probe = document.querySelector('a[href*="schengen-visa"]');
-  var CLEAN = !!probe && !/\.html/.test(probe.getAttribute("href"));
+  var CLEAN = !!probe && !/\.html/.test(probe.getAttribute("href")) && location.hostname !== "localhost" && location.hostname !== "127.0.0.1";
   var ASSET = CLEAN ? "/assets/" : "assets/";
   var pageUrl = function (file) { return CLEAN ? "/" + file.replace(/^index\.html$/, "").replace(/\.html$/, "") : file; };
   // Free visa tools: load their script only on the tool pages
@@ -1040,7 +1040,7 @@
     var nm = function (en) { var d = window.tvDict; return (d && d._names && d._names[en]) || en; };
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); };
     var probe = document.querySelector('a[href*="schengen-visa"]');
-    var CLEAN = !!probe && !/\.html/.test(probe.getAttribute("href"));
+    var CLEAN = !!probe && !/\.html/.test(probe.getAttribute("href")) && location.hostname !== "localhost" && location.hostname !== "127.0.0.1";
     var url = function (file) {
       var parts = file.split("#"), f = parts[0], h = parts[1] ? "#" + parts[1] : "";
       return (CLEAN ? "/" + f.replace(/^index\.html$/, "").replace(/\.html$/, "") : f) + h;

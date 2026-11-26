@@ -1,0 +1,231 @@
+/* =====================================================================
+   TRAVELVISTA V3.5 — "Where will you go next?" visual
+   Replaces the 3D globe with a passport that collects visa stamps and a
+   boarding pass that changes with the destination being searched.
+   Everything is sized in container units (cqw) so it scales as one piece.
+   ===================================================================== */
+.tv5-stage {
+  --ink: #0B1A30; --ivory: #F6F1E7; --paper: #FBF8F2; --gold: #C6A77B; --gold-hi: #E2C79C; --crimson: #9A0610;
+  --rx: 0deg; --ry: 0deg; --ease: cubic-bezier(.22,.8,.2,1); --spring: cubic-bezier(.34,1.45,.5,1);
+  position: absolute; z-index: 1; top: 50%; right: max(5.5vw, calc((100vw - 1400px) / 2));
+  width: min(41vw, 640px); aspect-ratio: 600 / 520; margin-top: calc(min(41vw, 640px) * -0.4333 - 14px);
+  container-type: inline-size; direction: ltr; perspective: 1400px;
+  animation: tv5-in 1.4s var(--ease) .2s backwards;
+}
+@keyframes tv5-in { from { opacity: 0; scale: .94; filter: blur(8px); } to { opacity: 1; scale: 1; filter: none; } }
+.tv5-stage > * { position: absolute; }
+.tv5-glow { inset: -12%; pointer-events: none; background:
+  radial-gradient(closest-side at 42% 40%, rgba(198,167,123,.20), transparent 70%),
+  radial-gradient(closest-side at 70% 70%, rgba(48,92,170,.22), transparent 75%); filter: blur(10px); }
+
+/* route: a dashed flight path with a small plane flying along it */
+.tv5-route { inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tv5-route-line { fill: none; stroke: rgba(226,199,156,.32); stroke-width: 1.4; stroke-dasharray: 2 9; stroke-linecap: round; }
+.tv5-route-trail { fill: none; stroke: url(#tv5-trail-grad); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 120 900; animation: tv5-trail 7s linear infinite; }
+@keyframes tv5-trail { from { stroke-dashoffset: 120; } to { stroke-dashoffset: -900; } }
+.tv5-route-plane { fill: var(--gold-hi); filter: drop-shadow(0 0 6px rgba(226,199,156,.8)); }
+
+/* ---------- passport ---------- */
+.tv5-passport {
+  left: 2cqw; top: 3cqw; width: 75cqw; height: 50cqw; padding: 1.3cqw; display: grid; grid-template-columns: 1fr 1fr;
+  border-radius: 2.2cqw; background: linear-gradient(150deg, #17305A 0%, #0C1D38 55%, #091629 100%);
+  box-shadow: 0 5cqw 9cqw -3cqw rgba(0,0,0,.7), 0 0 0 1px rgba(226,199,156,.18), inset 0 1px 0 rgba(255,255,255,.08);
+  transform: rotate(-6deg) rotateX(calc(var(--rx) * .8)) rotateY(calc(var(--ry) * .8)); transform-style: preserve-3d;
+  transition: transform .9s var(--ease);
+}
+.tv5-passport.thud { animation: tv5-thud .45s var(--ease); }
+@keyframes tv5-thud { 0%, 100% { translate: 0 0; } 30% { translate: 0 .5cqw; } 60% { translate: 0 -.15cqw; } }
+.tv5-page { position: relative; overflow: hidden; background: linear-gradient(180deg, #FBF7EE, #F1EADB); color: var(--ink); }
+.tv5-page-l { border-radius: 1.2cqw 0 0 1.2cqw; padding: 3cqw 3cqw 2.4cqw; box-shadow: inset -2.4cqw 0 2.4cqw -2cqw rgba(60,40,10,.28); display: flex; flex-direction: column; }
+.tv5-page-r { border-radius: 0 1.2cqw 1.2cqw 0; box-shadow: inset 2.4cqw 0 2.4cqw -2cqw rgba(60,40,10,.28); }
+.tv5-page-r::before { content: ""; position: absolute; inset: 0; opacity: .55; background:
+  repeating-linear-gradient(0deg, transparent 0 2.9cqw, rgba(11,26,48,.05) 2.9cqw calc(2.9cqw + 1px)); }
+.tv5-guilloche { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; pointer-events: none; }
+.tv5-guilloche path { fill: none; stroke: #B79C70; stroke-width: .6; }
+.tv5-crest { position: relative; width: 7.4cqw; height: 7.4cqw; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fff, #EFE5D2); box-shadow: 0 0 0 1px rgba(183,156,112,.6), 0 .6cqw 1.4cqw rgba(11,26,48,.15); }
+.tv5-crest img { width: 76%; height: auto; }
+.tv5-brand { position: relative; margin: 1.6cqw 0 0; font: 500 2.7cqw/1 var(--f-serif, Georgia, serif); letter-spacing: .01em; }
+.tv5-file { position: relative; margin: .7cqw 0 0; font: 600 1.25cqw/1 var(--f-head, system-ui); letter-spacing: .28em; text-transform: uppercase; color: #9A7A48; }
+.tv5-fields { position: relative; margin: auto 0 0; display: grid; gap: 1.3cqw; }
+.tv5-fields dt { font: 600 1.1cqw/1 var(--f-head, system-ui); letter-spacing: .22em; text-transform: uppercase; color: rgba(11,26,48,.5); }
+.tv5-fields dd { margin: .5cqw 0 0; font: 500 2.25cqw/1.1 var(--f-serif, Georgia, serif); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv5-mrz { position: relative; margin: 2cqw -.6cqw 0; display: grid; gap: .3cqw; font: 500 1.32cqw/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: .1em; color: rgba(11,26,48,.62); white-space: nowrap; overflow: hidden; }
+.tv5-pageno { position: absolute; right: 2.2cqw; bottom: 1.8cqw; font: 500 1.2cqw/1 var(--f-head, system-ui); letter-spacing: .2em; color: rgba(11,26,48,.35); }
+.tv5-swap { transition: opacity .35s, translate .5s var(--ease); }
+.tv5-swap.out { opacity: 0; translate: 0 .6cqw; }
+
+/* stamps */
+.tv5-stamps { position: absolute; inset: 0; }
+.tv5-stamp { position: absolute; width: 13.5cqw; height: 13.5cqw; translate: -50% -50%; color: var(--c, #1F4FA3); opacity: var(--o, .9); mix-blend-mode: multiply;
+  rotate: var(--r, -8deg); transition: opacity .8s, scale .8s var(--ease); }
+.tv5-stamp svg { width: 100%; height: 100%; overflow: visible; filter: url(#tv5-ink); }
+.tv5-stamp.wide { width: 16cqw; height: 10cqw; }
+.tv5-stamp.new { animation: tv5-stamp .55s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes tv5-stamp { 0% { opacity: 0; scale: 1.9; filter: blur(2px); } 55% { opacity: .95; scale: .94; filter: none; } 75% { scale: 1.03; } 100% { opacity: var(--o, .9); scale: 1; } }
+.tv5-stamp.old { --o: .42; }
+
+/* ---------- boarding pass ---------- */
+.tv5-pass {
+  right: 0; top: 50cqw; width: 71cqw; height: 27.5cqw; display: flex; color: var(--ink); text-decoration: none;
+  transform: rotate(2.5deg) translateZ(40px) rotateX(calc(var(--rx) * 1.3)) rotateY(calc(var(--ry) * 1.3));
+  filter: drop-shadow(0 4cqw 5cqw rgba(0,0,0,.55));
+  transition: transform .9s var(--ease), filter .6s var(--ease);
+}
+.tv5-pass:hover, .tv5-pass:focus-visible { transform: rotate(.5deg) translateY(-1.2cqw) translateZ(40px); filter: drop-shadow(0 5.5cqw 6cqw rgba(0,0,0,.6)) drop-shadow(0 0 2.4cqw rgba(198,167,123,.25)); }
+.tv5-pass:focus-visible { outline: none; }
+.tv5-pass:focus-visible .tv5-pass-main { box-shadow: inset 0 0 0 2px var(--gold); }
+.tv5-pass-main { flex: 0 0 52cqw; display: flex; flex-direction: column; padding: 2.4cqw 2.8cqw 2.2cqw; border-radius: 1.6cqw 0 0 1.6cqw;
+  background: linear-gradient(160deg, #FFFDF8, var(--paper) 60%, #F2ECDF); position: relative; overflow: hidden; }
+.tv5-pass-main { -webkit-mask: radial-gradient(circle 1.6cqw at 100% 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 1.6cqw at 100% 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 1.6cqw at 100% 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 1.6cqw at 100% 100%, transparent 98%, #000) bottom / 100% 51% no-repeat; }
+.tv5-pass-stub { -webkit-mask: radial-gradient(circle 1.6cqw at 0 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 1.6cqw at 0 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 1.6cqw at 0 0, transparent 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 1.6cqw at 0 100%, transparent 98%, #000) bottom / 100% 51% no-repeat; }
+.tv5-pass-main::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .7cqw; background: linear-gradient(180deg, var(--crimson), #6E040B); }
+.tv5-pass-head { display: flex; justify-content: space-between; align-items: center; font: 600 1.18cqw/1 var(--f-head, system-ui); letter-spacing: .22em; text-transform: uppercase; color: rgba(11,26,48,.55); }
+.tv5-pass-brand { display: inline-flex; align-items: center; gap: .9cqw; color: var(--ink); }
+.tv5-pass-brand img { width: 3cqw; height: auto; }
+.tv5-route-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: auto; }
+.tv5-ap { display: grid; gap: .5cqw; }
+.tv5-ap-to { text-align: right; }
+.tv5-k { font: 600 1.05cqw/1 var(--f-head, system-ui); letter-spacing: .22em; text-transform: uppercase; color: rgba(11,26,48,.45); }
+.tv5-code { display: inline-flex; font: 400 6.6cqw/.9 var(--f-serif, Georgia, serif); letter-spacing: .02em; color: var(--ink); perspective: 300px; }
+.tv5-ap-to .tv5-code { justify-content: flex-end; color: var(--crimson); }
+.tv5-code > span { display: inline-block; transform-origin: 50% 50%; backface-visibility: hidden; }
+.tv5-code > span.flip { animation: tv5-flip .6s var(--ease) both; animation-delay: calc(var(--i) * 80ms); }
+@keyframes tv5-flip { 0% { transform: rotateX(90deg); opacity: 0; } 60% { transform: rotateX(-14deg); opacity: 1; } 100% { transform: none; } }
+.tv5-city { font: 500 1.45cqw/1.1 var(--f-head, system-ui); color: rgba(11,26,48,.7); }
+.tv5-dash { flex: 1; margin: 0 2cqw 3.6cqw; height: 1px; position: relative; color: var(--gold); background: repeating-linear-gradient(90deg, rgba(11,26,48,.28) 0 .7cqw, transparent .7cqw 1.4cqw); }
+.tv5-dash svg { position: absolute; left: 50%; top: 50%; width: 2.8cqw; height: 2.8cqw; translate: -50% -50%; background: var(--paper); padding: 0 .4cqw; box-sizing: content-box; transition: left .9s var(--ease); }
+.tv5-pass:hover .tv5-dash svg { left: 62%; }
+.tv5-meta { display: flex; gap: 3.6cqw; margin-top: 2cqw; padding-top: 1.6cqw; border-top: 1px solid rgba(11,26,48,.1); }
+.tv5-meta > span { display: grid; gap: .55cqw; min-width: 0; }
+.tv5-v { font: 600 1.55cqw/1.15 var(--f-head, system-ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv5-pass-stub { flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 2.4cqw 1.8cqw 2.2cqw;
+  border-radius: 0 1.6cqw 1.6cqw 0; background: linear-gradient(160deg, #18315B, #0B1A30); position: relative; }
+.tv5-pass-stub::before { content: ""; position: absolute; left: 0; top: 2cqw; bottom: 2cqw; border-left: 1px dashed rgba(226,199,156,.45); }
+.tv5-barcode { display: block; width: 100%; height: 11cqw; }
+.tv5-barcode svg { width: 100%; height: 100%; }
+.tv5-guide { display: inline-flex; align-items: center; gap: .6cqw; font: 600 1.12cqw/1.2 var(--f-head, system-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-hi); text-align: center; }
+.tv5-guide svg { width: 1.6cqw; height: 1.6cqw; flex: none; transition: translate .5s var(--spring); }
+.tv5-pass:hover .tv5-guide svg { translate: .6cqw 0; }
+
+/* progress through the featured destinations */
+.tv5-progress { left: 5cqw; top: 82cqw; display: flex; align-items: center; gap: 1.6cqw; font: 600 1.4cqw/1 var(--f-head, system-ui); letter-spacing: .18em; color: rgba(244,241,234,.55); }
+.tv5-count { color: var(--gold-hi); }
+.tv5-bar { width: 14cqw; height: 1px; background: rgba(244,241,234,.18); position: relative; overflow: hidden; }
+.tv5-bar i { position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+.tv5-bar i.run { animation: tv5-bar var(--dur, 4.6s) linear both; }
+.tv5-stage.paused .tv5-bar i.run { animation-play-state: paused; }
+@keyframes tv5-bar { to { transform: scaleX(1); } }
+
+/* ---------- layout on smaller screens ---------- */
+@media (max-width: 1100px) {
+  .v3-globesec { display: flex; flex-direction: column; align-items: stretch; }
+  .v3-globesec .v-hero-in { order: 1; padding-bottom: 8px; }
+  .tv5-stage { order: 2; position: relative; top: auto; right: auto; margin-top: 24px; width: min(92vw, 620px); margin: 24px auto 56px; }
+}
+@media (max-width: 600px) { .tv5-stage { width: 90%; margin: 16px auto 48px !important; } .tv5-progress { display: none; } }
+html[dir="rtl"] .tv5-stage { right: auto; left: max(5.5vw, calc((100vw - 1400px) / 2)); }
+@media (max-width: 1100px) { html[dir="rtl"] .tv5-stage { left: auto; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tv5-stage, .tv5-stamp.new, .tv5-code > span.flip, .tv5-passport.thud, .tv5-route-trail { animation: none !important; }
+  .tv5-route-plane { display: none; }
+}
+
+/* =====================================================================
+   V3.6 — flip-book passport: page turns and a visa approval per country
+   ===================================================================== */
+.tv5-passport { cursor: pointer; outline: none; }
+.tv5-passport:focus-visible { box-shadow: 0 5cqw 9cqw -3cqw rgba(0,0,0,.7), 0 0 0 2px var(--gold-hi); }
+.tv5-page-l, .tv5-page-r { transition: filter .4s; }
+
+/* the turning leaf */
+.tv5-leaf { position: absolute; top: 1.3cqw; bottom: 1.3cqw; width: calc(50% - 1.3cqw); z-index: 6; pointer-events: none; transform-style: preserve-3d; }
+.tv5-leaf.fwd { left: 50%; transform-origin: 0 50%; animation: tv5-turn-f 1.1s cubic-bezier(.5,.08,.22,1) forwards; }
+.tv5-leaf.back { right: 50%; transform-origin: 100% 50%; animation: tv5-turn-b 1.1s cubic-bezier(.5,.08,.22,1) forwards; }
+@keyframes tv5-turn-f { 0% { transform: translateZ(1px) rotateY(0); } 50% { transform: translateZ(14px) rotateY(-90deg); } 100% { transform: translateZ(1px) rotateY(-180deg); } }
+@keyframes tv5-turn-b { 0% { transform: translateZ(1px) rotateY(0); } 50% { transform: translateZ(14px) rotateY(90deg); } 100% { transform: translateZ(1px) rotateY(180deg); } }
+.tv5-leaf .tv5-face { position: absolute !important; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tv5-leaf .tv5-face-b { transform: rotateY(180deg); }
+.tv5-leaf .tv5-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+.tv5-leaf.fwd .tv5-face-f::after { background: linear-gradient(90deg, rgba(0,0,0,.05), rgba(11,26,48,.35)); animation: tv5-shade-out 1.1s ease-in forwards; }
+.tv5-leaf.fwd .tv5-face-b::after { background: linear-gradient(270deg, rgba(0,0,0,.05), rgba(11,26,48,.4)); animation: tv5-shade-in 1.1s ease-out forwards; }
+.tv5-leaf.back .tv5-face-f::after { background: linear-gradient(270deg, rgba(0,0,0,.05), rgba(11,26,48,.35)); animation: tv5-shade-out 1.1s ease-in forwards; }
+.tv5-leaf.back .tv5-face-b::after { background: linear-gradient(90deg, rgba(0,0,0,.05), rgba(11,26,48,.4)); animation: tv5-shade-in 1.1s ease-out forwards; }
+@keyframes tv5-shade-out { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes tv5-shade-in { 0% { opacity: 1; } 100% { opacity: 0; } }
+/* the page underneath darkens slightly while the leaf passes over it */
+.tv5-passport.turning-f .tv5-page-r, .tv5-passport.turning-b .tv5-page-l { animation: tv5-under 1.1s ease forwards; }
+@keyframes tv5-under { 0% { filter: brightness(.82); } 100% { filter: none; } }
+
+/* corner curls that invite a click */
+.tv5-curl { position: absolute; right: 0; bottom: 0; width: 4.2cqw; height: 4.2cqw; z-index: 4; pointer-events: none;
+  background: linear-gradient(135deg, #FFFDF7 0%, #E4D8C1 48%, rgba(0,0,0,.18) 50%, #0C1D38 54%);
+  border-top-left-radius: 1.6cqw 1.2cqw; box-shadow: -.4cqw -.4cqw 1cqw rgba(11,26,48,.12);
+  transition: width .5s var(--spring), height .5s var(--spring); animation: tv5-curl-hint 5s ease-in-out 3s infinite; }
+.tv5-page-l .tv5-curl { right: auto; left: 0; border-top-left-radius: 0; border-top-right-radius: 1.6cqw 1.2cqw;
+  background: linear-gradient(225deg, #FFFDF7 0%, #E4D8C1 48%, rgba(0,0,0,.18) 50%, #0C1D38 54%); box-shadow: .4cqw -.4cqw 1cqw rgba(11,26,48,.12); animation: none; width: 3cqw; height: 3cqw; }
+.tv5-passport:hover .tv5-page-r .tv5-curl { width: 7.5cqw; height: 7.5cqw; animation: none; }
+.tv5-passport:hover .tv5-page-l .tv5-curl { width: 5cqw; height: 5cqw; }
+@keyframes tv5-curl-hint { 0%, 80%, 100% { width: 4.2cqw; height: 4.2cqw; } 88% { width: 6.6cqw; height: 6.6cqw; } }
+.tv5-passport:hover { translate: 0 -.6cqw; }
+
+/* ---------- the visa page ---------- */
+.tv5-pg { position: absolute; inset: 0; }
+.tv5-vig { position: absolute; left: 3cqw; right: 3cqw; top: 3.4cqw; height: 22.5cqw; border-radius: .9cqw; overflow: hidden; rotate: -1.5deg;
+  color: #13233D; box-shadow: 0 .4cqw 1.2cqw rgba(11,26,48,.16), 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent);
+  background:
+    repeating-radial-gradient(circle at 88% 58%, color-mix(in srgb, var(--c) 16%, transparent) 0 .25cqw, transparent .25cqw 1cqw),
+    repeating-linear-gradient(115deg, color-mix(in srgb, var(--c) 7%, transparent) 0 1px, transparent 1px .9cqw),
+    linear-gradient(160deg, #FFFEFB, color-mix(in srgb, var(--c) 9%, #FBF6EC)); }
+.tv5-vig-holo { position: absolute; left: 0; top: 0; bottom: 0; width: 2.4cqw;
+  background: linear-gradient(180deg, #E8D5A8, #A9D8D0, #D7B6E0, #F2D79C, #9FC9E8, #E8D5A8); background-size: 100% 300%; animation: tv5-holo 6s linear infinite; opacity: .9; }
+.tv5-vig-holo::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.35) 0 1px, transparent 1px .6cqw); }
+@keyframes tv5-holo { to { background-position: 0 300%; } }
+.tv5-vig-head { position: absolute; left: 3.6cqw; right: 1.6cqw; top: 1.4cqw; display: flex; align-items: baseline; justify-content: space-between; gap: 1cqw;
+  padding-bottom: .9cqw; border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.tv5-vig-head span:first-child { font: 700 2.3cqw/1 var(--f-serif, Georgia, serif); letter-spacing: .14em; color: var(--c); }
+.tv5-vig-head span:last-child { font: 700 1.15cqw/1 var(--f-head, system-ui); letter-spacing: .2em; color: #13233D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv5-vig-body { position: absolute; left: 3.6cqw; right: 1.6cqw; top: 6.2cqw; bottom: 4cqw; display: flex; justify-content: space-between; }
+.tv5-vig-body dl { margin: 0; display: grid; gap: .9cqw; align-content: start; }
+.tv5-vig-body dt { font: 600 .82cqw/1 var(--f-head, system-ui); letter-spacing: .2em; text-transform: uppercase; color: rgba(19,35,61,.5); }
+.tv5-vig-body dd { margin: .3cqw 0 0; font: 600 1.3cqw/1.1 var(--f-head, system-ui); color: #13233D; white-space: nowrap; }
+.tv5-vig-code { align-self: center; font: 700 5.4cqw/1 var(--f-serif, Georgia, serif); letter-spacing: .04em; color: color-mix(in srgb, var(--c) 30%, transparent); }
+.tv5-vig-mrz { position: absolute; left: 3.6cqw; right: 1cqw; bottom: 1.2cqw; font: 500 .98cqw/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .12em; color: rgba(19,35,61,.55); white-space: nowrap; overflow: hidden; }
+.tv5-vig-sheen { position: absolute; inset: -20% auto -20% 0; width: 40%; pointer-events: none; transform: translateX(-140%) skewX(-18deg);
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); }
+
+/* red APPROVED stamp + ink splash + entry stamp */
+.tv5-approved { position: absolute; right: 1.4cqw; top: 19.5cqw; width: 21cqw; height: 8.8cqw; color: #B3121F; rotate: -11deg; mix-blend-mode: multiply; opacity: .92; }
+.tv5-approved svg { width: 100%; height: 100%; overflow: visible; filter: url(#tv5-ink); }
+.tv5-splash { position: absolute; right: 11.9cqw; top: 23.9cqw; width: 0; height: 0; pointer-events: none; }
+.tv5-splash i { position: absolute; width: .7cqw; height: .7cqw; margin: -.35cqw; border-radius: 50%; background: #B3121F; opacity: 0; mix-blend-mode: multiply; }
+.tv5-entry { left: 23% !important; top: 79% !important; width: 12cqw !important; height: 12cqw !important; --r: -9deg; }
+
+/* hidden until the visa is applied */
+.tv5-pg:not(.go) .tv5-vig, .tv5-pg:not(.go) .tv5-approved, .tv5-pg:not(.go) .tv5-entry { opacity: 0; }
+.tv5-pg.go .tv5-vig { animation: tv5-vig-in .75s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes tv5-vig-in { 0% { opacity: 0; transform: translateY(-2.4cqw) scale(1.06); rotate: -5deg; box-shadow: 0 3cqw 4cqw rgba(11,26,48,.3); } 100% { opacity: 1; transform: none; rotate: -1.5deg; } }
+.tv5-pg.go .tv5-vig-sheen { animation: tv5-sheen 1.1s .55s var(--ease) both; }
+@keyframes tv5-sheen { to { transform: translateX(380%) skewX(-18deg); } }
+.tv5-pg.go .tv5-approved { animation: tv5-approve .55s cubic-bezier(.2,.9,.25,1) .85s both; }
+@keyframes tv5-approve { 0% { opacity: 0; scale: 2.4; filter: blur(3px); } 50% { opacity: .95; scale: .9; filter: none; } 72% { scale: 1.04; } 100% { opacity: .92; scale: 1; } }
+.tv5-pg.go .tv5-splash i { animation: tv5-splash .7s ease-out 1.1s both; }
+@keyframes tv5-splash { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 6% { opacity: .85; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.3); } }
+.tv5-pg.go .tv5-entry { animation: tv5-stamp .55s cubic-bezier(.2,.9,.25,1) 1.45s both; }
+
+/* hint under the passport */
+.tv5-hint { position: absolute; left: 5cqw; top: 86.5cqw; margin: 0; display: flex; align-items: center; gap: 1cqw; font: 500 1.45cqw/1 var(--f-head, system-ui); letter-spacing: .04em; color: rgba(244,241,234,.55); }
+.tv5-hint svg { width: 2.2cqw; height: 2.2cqw; color: var(--gold-hi); animation: tv5-tap 2.4s ease-in-out infinite; }
+@keyframes tv5-tap { 0%, 100% { translate: 0 0; } 50% { translate: 0 -.4cqw; } }
+@media (max-width: 600px) { .tv5-hint { left: 0; right: 0; top: auto; bottom: -7cqw; justify-content: center; font-size: 3.2cqw; } .tv5-hint svg { width: 4cqw; height: 4cqw; } }
+html[dir="rtl"] .tv5-hint { direction: rtl; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tv5-pg.go .tv5-vig, .tv5-pg.go .tv5-approved, .tv5-pg.go .tv5-entry, .tv5-pg.go .tv5-splash i, .tv5-pg.go .tv5-vig-sheen,
+  .tv5-curl, .tv5-vig-holo, .tv5-hint svg { animation: none !important; }
+}
+/* copies inside the turning leaf, and pages redrawn after a language change, show their final state without replaying */
+.tv5-leaf .tv5-pg *, .tv5-pg.settled .tv5-vig, .tv5-pg.settled .tv5-approved, .tv5-pg.settled .tv5-entry, .tv5-pg.settled .tv5-splash i, .tv5-pg.settled .tv5-vig-sheen { animation: none !important; }

@@ -1,0 +1,173 @@
+/* =====================================================================
+   TRAVELVISTA V3.4 — premium polish layer
+   1. Search bar   2. Button hover   3. Scroll reveal + back-to-top
+   Additive only: remove this file (and v34.js) to return to V3.3.
+   ===================================================================== */
+:root { --tv4-ease: cubic-bezier(.22,.8,.2,1); --tv4-spring: cubic-bezier(.34,1.4,.5,1);
+  --tv4-gold: #C6A77B; --tv4-gold-hi: #E2C79C; --tv4-crimson: #9A0610; }
+
+/* ---------------------------------------------------------------------
+   1. SEARCH BAR — glass field, champagne edge, glowing focus
+   --------------------------------------------------------------------- */
+.v-search { max-width: 560px; }
+.v-search-l { display: flex; align-items: center; gap: 12px; color: rgba(244,241,234,.6); transition: color .4s var(--tv4-ease); }
+.v-search-l::before { content: ""; width: 22px; height: 1px; background: currentColor; transition: width .5s var(--tv4-ease); }
+.v-search:focus-within .v-search-l { color: var(--tv4-gold); }
+.v-search:focus-within .v-search-l::before { width: 38px; }
+
+.v-search-row {
+  position: relative; height: 66px; padding: 0 8px 0 22px; gap: 14px; border-radius: 16px; isolation: isolate;
+  background: linear-gradient(135deg, rgba(255,255,255,.085), rgba(255,255,255,.025));
+  border: 1px solid rgba(226,199,156,.22);
+  box-shadow: 0 18px 50px -22px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  transition: border-color .45s var(--tv4-ease), box-shadow .55s var(--tv4-ease), background .45s var(--tv4-ease), transform .55s var(--tv4-ease);
+}
+/* a thin line of light that travels along the bottom edge on focus */
+.v-search-row::after {
+  content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--tv4-gold-hi), transparent);
+  transform: scaleX(0); opacity: 0; transition: transform .8s var(--tv4-ease), opacity .4s;
+}
+.v-search-row:hover { border-color: rgba(226,199,156,.38); background: linear-gradient(135deg, rgba(255,255,255,.1), rgba(255,255,255,.035)); }
+.v-search-row:focus-within {
+  border-color: rgba(226,199,156,.7); background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.045));
+  box-shadow: 0 0 0 5px rgba(198,167,123,.12), 0 24px 60px -24px rgba(0,0,0,.75), 0 0 42px -10px rgba(198,167,123,.35), inset 0 1px 0 rgba(255,255,255,.12);
+  transform: translateY(-2px);
+}
+.v-search-row:focus-within::after { transform: scaleX(1); opacity: 1; }
+.v-search-row .ic { flex: none; width: 20px; height: 20px; color: rgba(244,241,234,.5); transition: color .4s, transform .6s var(--tv4-spring); }
+.v-search-row:focus-within .ic { color: var(--tv4-gold-hi); transform: scale(1.12) rotate(-8deg); }
+.v-search input { font-size: 1.04rem; letter-spacing: .005em; caret-color: var(--tv4-gold-hi); }
+.v-search input::placeholder { color: rgba(244,241,234,.42); transition: opacity .35s, transform .45s var(--tv4-ease); }
+.v-search input:focus::placeholder { opacity: .55; transform: translateX(4px); }
+
+/* go button: crimson jewel that lifts, glows and sends the arrow through */
+.v-search-go {
+  position: relative; overflow: hidden; width: 50px; height: 50px; border-radius: 12px;
+  background: linear-gradient(160deg, #B40A15 0%, #8C0610 60%, #6E040B 100%) !important;
+  box-shadow: 0 8px 22px -8px rgba(154,6,16,.7), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform .45s var(--tv4-spring), box-shadow .45s var(--tv4-ease), filter .3s;
+}
+.v-search-go::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.28), transparent 60%); opacity: .6; transition: opacity .4s; }
+.v-search-go:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 30px -10px rgba(154,6,16,.85), 0 0 0 4px rgba(154,6,16,.14), inset 0 1px 0 rgba(255,255,255,.22); }
+.v-search-go:hover::before { opacity: 1; }
+.v-search-go:active { transform: scale(.96); transition-duration: .12s; }
+.v-search-go .v-arr { position: relative; z-index: 1; }
+.v-search-go:hover .v-arr { animation: tv4-arrow-through .6s var(--tv4-ease); }
+@keyframes tv4-arrow-through { 0% { transform: none; } 45% { transform: translateX(22px); opacity: 0; } 46% { transform: translateX(-22px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* suggestions: glass panel that drops in, items slide, a gold marker on the active one */
+.v-search-list {
+  top: calc(100% - 34px); padding: 8px; border-radius: 16px;
+  background: linear-gradient(160deg, rgba(20,34,54,.985), rgba(8,16,29,.99)) !important;
+  border: 1px solid rgba(226,199,156,.2);
+  box-shadow: 0 30px 70px -20px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
+  transform-origin: top center; animation: tv4-drop .38s var(--tv4-ease) both;
+  scrollbar-width: thin; scrollbar-color: rgba(198,167,123,.35) transparent;
+}
+@keyframes tv4-drop { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+.v-search-list li {
+  position: relative; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  padding: 12px 40px 12px 16px; border-radius: 10px; color: rgba(244,241,234,.86);
+  animation: tv4-item .4s var(--tv4-ease) both; transition: background .25s, color .25s, padding .35s var(--tv4-ease);
+}
+.v-search-list li:nth-child(2) { animation-delay: .03s; } .v-search-list li:nth-child(3) { animation-delay: .06s; }
+.v-search-list li:nth-child(4) { animation-delay: .09s; } .v-search-list li:nth-child(5) { animation-delay: .12s; }
+.v-search-list li:nth-child(6) { animation-delay: .15s; } .v-search-list li:nth-child(7) { animation-delay: .18s; }
+@keyframes tv4-item { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.v-search-list li::before { content: ""; position: absolute; left: 6px; top: 50%; width: 2px; height: 0; border-radius: 2px; background: var(--tv4-gold); transform: translateY(-50%); transition: height .3s var(--tv4-ease); }
+.v-search-list li::after { content: "→"; position: absolute; right: 16px; top: 50%; color: var(--tv4-gold); opacity: 0; transform: translate(-6px, -50%); transition: opacity .25s, transform .35s var(--tv4-ease); }
+.v-search-list li[aria-selected="true"], .v-search-list li:hover { background: rgba(198,167,123,.1) !important; color: #fff; padding-left: 22px; }
+.v-search-list li[aria-selected="true"]::before, .v-search-list li:hover::before { height: 18px; }
+.v-search-list li[aria-selected="true"]::after, .v-search-list li:hover::after { opacity: 1; transform: translate(0, -50%); }
+.v-search-list mark { background: none; color: var(--tv4-gold-hi); font-weight: 600; }
+html[dir="rtl"] .v-search-list li { padding: 12px 16px 12px 40px; }
+html[dir="rtl"] .v-search-list li::before { left: auto; right: 6px; }
+html[dir="rtl"] .v-search-list li::after { content: "←"; right: auto; left: 16px; }
+html[dir="rtl"] .v-search-list li[aria-selected="true"], html[dir="rtl"] .v-search-list li:hover { padding-left: 16px; padding-right: 22px; }
+
+/* popular chips under the search */
+.v-chip { transition: border-color .3s, color .3s, background .3s, transform .4s var(--tv4-spring); }
+.v-chip:hover { transform: translateY(-2px); background: rgba(198,167,123,.1); border-color: rgba(226,199,156,.6) !important; color: var(--tv4-gold-hi) !important; }
+
+/* ---------------------------------------------------------------------
+   2. BUTTONS — lift, soft glow, a sweep of light, arrow nudge, press
+   (--mx/--my come from v34.js for a gentle magnetic pull on desktop)
+   --------------------------------------------------------------------- */
+.v3-btn, .v-btn, html.v3 .v-nav-cta, .btn {
+  --mx: 0px; --my: 0px; --lift: 0px;
+  transform: translate3d(var(--mx), calc(var(--my) + var(--lift)), 0);
+  transition-property: color, border-color, background-color, box-shadow, transform !important;
+  transition-duration: .5s, .5s, .5s, .5s, .55s !important;
+  transition-timing-function: var(--tv4-ease), var(--tv4-ease), var(--tv4-ease), var(--tv4-ease), var(--tv4-spring) !important;
+}
+.v3-btn:hover, .v-btn:hover, html.v3 .v-nav-cta:hover, .btn:hover { --lift: -3px; }
+.v3-btn:active, .v-btn:active, html.v3 .v-nav-cta:active, .btn:active { --lift: 0px; transition-duration: .5s, .5s, .5s, .5s, .12s !important; }
+
+/* light sweep */
+.v3-btn::after, .v-btn::after, html.v3 .v-nav-cta::after, .v2-inner .btn-primary::after, .v2-inner .btn-wa::after {
+  content: ""; display: block !important; position: absolute; top: -10%; bottom: -10%; left: 0; width: 45%; z-index: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.38) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg); transition: transform .9s var(--tv4-ease);
+}
+.v3-btn:hover::after, .v-btn:hover::after, html.v3 .v-nav-cta:hover::after, .v2-inner .btn-primary:hover::after, .v2-inner .btn-wa:hover::after { transform: translateX(320%) skewX(-18deg); }
+.v3-btn > *, .v-btn > *, html.v3 .v-nav-cta > * { position: relative; z-index: 1; }
+
+/* glow colours per variant */
+.v3-btn-light:hover { box-shadow: 0 16px 34px -14px rgba(198,167,123,.75), 0 0 0 1px rgba(226,199,156,.5); }
+.v3-btn-ghost:hover { box-shadow: 0 16px 34px -14px rgba(255,255,255,.35); }
+.v3-btn-dark:hover, .v-btn-red:hover { box-shadow: 0 16px 34px -14px rgba(154,6,16,.7); }
+.v-btn-line:hover, .v-btn-white:hover, .v-btn-ghost:hover { box-shadow: 0 16px 34px -16px rgba(0,0,0,.45); }
+html.v3 .v-nav-cta:hover { box-shadow: 0 10px 26px -10px rgba(198,167,123,.7); }
+.btn:hover { box-shadow: 0 14px 28px -14px rgba(11,20,36,.5); }
+
+/* arrows travel a little further and spring back */
+.v3-btn .v-arr, .v-btn .v-arr, .v3-link .v-arr { transition: transform .5s var(--tv4-spring); }
+.v3-btn:hover .v-arr, .v-btn:hover .v-arr { transform: translateX(6px); }
+html[dir="rtl"] .v3-btn:hover .v-arr, html[dir="rtl"] .v-btn:hover .v-arr { transform: scaleX(-1) translateX(6px); }
+
+/* text links: underline redraws from the left */
+.v3-link { transition: background-size .6s var(--tv4-ease), color .3s, letter-spacing .5s var(--tv4-ease); }
+.v3-link:hover { background-size: 100% 1px; background-position: 100% 100%; animation: tv4-underline .7s var(--tv4-ease); letter-spacing: .2em; }
+@keyframes tv4-underline { 0% { background-size: 100% 1px; background-position: 100% 100%; } 49% { background-size: 0 1px; background-position: 100% 100%; } 50% { background-position: 0 100%; } 100% { background-size: 100% 1px; background-position: 0 100%; } }
+
+/* ---------------------------------------------------------------------
+   3. SCROLL — sections rise into view, back-to-top with progress ring
+   --------------------------------------------------------------------- */
+html.tv4-js .tv4-rise { opacity: 0; transform: translate3d(0, 46px, 0); filter: blur(6px);
+  transition: opacity 1s var(--tv4-ease), transform 1.15s var(--tv4-ease), filter 1s var(--tv4-ease); transition-delay: var(--tv4-d, 0ms); }
+html.tv4-js .tv4-rise.tv4-in { opacity: 1; transform: none; filter: none; }
+
+/* thin gold reading line across the very top */
+.progress { height: 2px !important; background: linear-gradient(90deg, rgba(198,167,123,.2), var(--tv4-gold) 60%, var(--tv4-gold-hi)) !important; box-shadow: 0 0 12px rgba(198,167,123,.55); }
+
+/* back to top: glass disc, gold ring fills as you read, plane takes off on hover */
+.to-top {
+  width: 54px !important; height: 54px !important; border: 0 !important; color: var(--tv4-gold-hi) !important;
+  background: radial-gradient(circle at 30% 25%, rgba(40,58,86,.95), rgba(8,16,29,.96)) !important;
+  box-shadow: 0 14px 34px -12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  translate: 0 24px; scale: .85;
+  transition: opacity .45s var(--tv4-ease), translate .6s var(--tv4-spring), scale .6s var(--tv4-spring), box-shadow .4s !important;
+}
+.to-top.show { translate: 0 0; scale: 1; }
+.to-top:hover { box-shadow: 0 18px 40px -12px rgba(198,167,123,.45), inset 0 1px 0 rgba(255,255,255,.1) !important; scale: 1.06; }
+.to-top .tv4-ring { position: absolute; inset: 0; width: 100%; height: 100%; rotate: none; translate: none !important; animation: none !important; transform: rotate(-90deg); pointer-events: none; overflow: visible; }
+.tv4-ring circle { fill: none; stroke-width: 2; }
+.tv4-ring .tv4-track { stroke: rgba(226,199,156,.16); }
+.tv4-ring .tv4-fill { stroke: var(--tv4-gold); stroke-linecap: round; stroke-dasharray: 157.08; stroke-dashoffset: 157.08; filter: drop-shadow(0 0 3px rgba(198,167,123,.6)); }
+.to-top > svg:not(.tv4-ring) { position: relative; z-index: 1; transition: translate .5s var(--tv4-spring) !important; }
+.to-top:hover > svg:not(.tv4-ring) { translate: 0 -4px !important; animation: tv4-takeoff 1s var(--tv4-ease) infinite; }
+@keyframes tv4-takeoff { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 -6px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.tv4-js .tv4-rise { opacity: 1; transform: none; filter: none; transition: none; }
+  .v-search-list, .v-search-list li, .v-search-go:hover .v-arr, .to-top:hover > svg:not(.tv4-ring), .v3-link:hover { animation: none !important; }
+  .v3-btn::after, .v-btn::after, html.v3 .v-nav-cta::after { display: none !important; }
+  .v3-btn, .v-btn, html.v3 .v-nav-cta, .btn { transform: none !important; }
+}
+@media (hover: none) {
+  .v3-btn::after, .v-btn::after, html.v3 .v-nav-cta::after { display: none !important; }
+}

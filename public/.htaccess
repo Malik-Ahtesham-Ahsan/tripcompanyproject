@@ -26,5 +26,3 @@ RewriteRule ^ /%1.html [L]
     Header set Cache-Control "no-cache, must-revalidate"
   </Files>
 </IfModule>
-
-ErrorDocument 404 /404.html
